@@ -1,0 +1,77 @@
+console.log("Інструкція до функції triangle:");
+console.log("Допустимі типи: 'leg', 'hypotenuse', 'adjacent angle', 'opposite angle', 'angle'");
+console.log("Приклад: triangle(7, 'leg', 18, 'hypotenuse');");
+
+function triangle(val1, type1, val2, type2) {
+    if (val1 <= 0 || val2 <= 0) {
+        console.log("Zero or negative input");
+        return "Zero or negative input";
+    }
+
+    const toRad = (deg) => deg * (Math.PI / 180);
+    const toDeg = (rad) => rad * (180 / Math.PI);
+
+    let a, b, c, alpha, beta;
+    const data = { [type1]: val1, [type2]: val2 };
+    const validTypes = ["leg", "hypotenuse", "adjacent angle", "opposite angle", "angle"];
+
+    if (!validTypes.includes(type1) || !validTypes.includes(type2)) {
+        console.log("Помилка: перечитайте інструкцію");
+        return "failed";
+    }
+
+    try {
+        if (type1 === "leg" && type2 === "leg") {
+            a = val1; b = val2;
+            c = Math.sqrt(Math.pow(a, 2) + Math.pow(b, 2));
+            alpha = toDeg(Math.atan(a / b));
+            beta = 90 - alpha;
+        } 
+        else if (data["leg"] && data["hypotenuse"]) {
+            a = data["leg"]; c = data["hypotenuse"];
+            if (a >= c) {
+                console.log("Катет не може бути більшим за гіпотенузу");
+                return "failed";
+            }
+            b = Math.sqrt(c * c - a * a);
+            alpha = toDeg(Math.asin(a / c));
+            beta = 90 - alpha;
+        }
+        else if (data["leg"] && data["adjacent angle"]) {
+            a = data["leg"]; beta = data["adjacent angle"];
+            if (beta >= 90) return "failed";
+            alpha = 90 - beta;
+            c = a / Math.cos(toRad(beta));
+            b = Math.sqrt(c * c - a * a);
+        }
+        else if (data["leg"] && data["opposite angle"]) {
+            a = data["leg"]; alpha = data["opposite angle"];
+            if (alpha >= 90) return "failed";
+            beta = 90 - alpha;
+            c = a / Math.sin(toRad(alpha));
+            b = Math.sqrt(c * c - a * a);
+        }
+        else if (data["hypotenuse"] && data["angle"]) {
+            c = data["hypotenuse"]; alpha = data["angle"];
+            if (alpha >= 90) return "failed";
+            beta = 90 - alpha;
+            a = c * Math.sin(toRad(alpha));
+            b = c * Math.cos(toRad(alpha));
+        }
+        else {
+            console.log("Несумісна пара типів. Перечитайте інструкцію");
+            return "failed";
+        }
+
+        console.log(`a = ${a}`);
+        console.log(`b = ${b}`);
+        console.log(`c = ${c}`);
+        console.log(`alpha = ${alpha}`);
+        console.log(`beta = ${beta}`);
+
+        return "success";
+
+    } catch (e) {
+        return "failed";
+    }
+}
