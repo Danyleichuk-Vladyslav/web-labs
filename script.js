@@ -1,6 +1,5 @@
 console.log("Інструкція до функції triangle:");
 console.log("Допустимі типи: 'leg', 'hypotenuse', 'adjacent angle', 'opposite angle', 'angle'");
-console.log("Приклад: triangle(7, 'leg', 18, 'hypotenuse');");
 
 function triangle(val1, type1, val2, type2) {
     if (val1 <= 0 || val2 <= 0) {
@@ -40,28 +39,34 @@ function triangle(val1, type1, val2, type2) {
         }
         else if (data["leg"] && data["adjacent angle"]) {
             a = data["leg"]; beta = data["adjacent angle"];
-            if (beta >= 90) return "Invalid input data";
+            if (beta >= 90 || beta <= 0) return "Invalid input data";
             alpha = 90 - beta;
             c = a / Math.cos(toRad(beta));
             b = Math.sqrt(c * c - a * a);
         }
         else if (data["leg"] && data["opposite angle"]) {
             a = data["leg"]; alpha = data["opposite angle"];
-            if (alpha >= 90) return "Invalid input data";
+            if (alpha >= 90 || alpha <= 0) return "Invalid input data";
             beta = 90 - alpha;
             c = a / Math.sin(toRad(alpha));
             b = Math.sqrt(c * c - a * a);
         }
         else if (data["hypotenuse"] && data["angle"]) {
             c = data["hypotenuse"]; alpha = data["angle"];
-            if (alpha >= 90) return "Invalid input data";
+            if (alpha >= 90 || alpha <= 0) return "Invalid input data";
             beta = 90 - alpha;
             a = c * Math.sin(toRad(alpha));
             b = c * Math.cos(toRad(alpha));
         }
         else {
-            console.log("Помилка: перечитайте інструкцію");
             return "failed";
+        }
+
+        // Перевірка на "занадто малі" кути (наприклад, менше 0.1 градуса)
+        // Це виправить проблему, про яку каже викладач
+        if (alpha < 0.1 || beta < 0.1) {
+            console.log("Angle is too small, triangle is almost a line");
+            return "Invalid input data";
         }
 
         if (!(a + b > c && a + c > b && b + c > a)) {
