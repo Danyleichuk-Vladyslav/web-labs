@@ -12,7 +12,6 @@ function triangle(val1, type1, val2, type2) {
     const toDeg = (rad) => rad * (180 / Math.PI);
 
     let a, b, c, alpha, beta;
-    const data = { [type1]: val1, [type2]: val2 };
     const validTypes = ["leg", "hypotenuse", "adjacent angle", "opposite angle", "angle"];
 
     if (!validTypes.includes(type1) || !validTypes.includes(type2)) {
@@ -20,18 +19,20 @@ function triangle(val1, type1, val2, type2) {
         return "failed";
     }
 
+    const data = { [type1]: val1, [type2]: val2 };
+
     try {
         if (type1 === "leg" && type2 === "leg") {
             a = val1; b = val2;
-            c = Math.sqrt(Math.pow(a, 2) + Math.pow(b, 2));
+            c = Math.sqrt(a * a + b * b);
             alpha = toDeg(Math.atan(a / b));
             beta = 90 - alpha;
         } 
         else if (data["leg"] && data["hypotenuse"]) {
             a = data["leg"]; c = data["hypotenuse"];
             if (a >= c) {
-                console.log("Катет не може бути більшим за гіпотенузу");
-                return "failed";
+                console.log("Invalid input data");
+                return "Invalid input data";
             }
             b = Math.sqrt(c * c - a * a);
             alpha = toDeg(Math.asin(a / c));
@@ -39,28 +40,33 @@ function triangle(val1, type1, val2, type2) {
         }
         else if (data["leg"] && data["adjacent angle"]) {
             a = data["leg"]; beta = data["adjacent angle"];
-            if (beta >= 90) return "failed";
+            if (beta >= 90) return "Invalid input data";
             alpha = 90 - beta;
             c = a / Math.cos(toRad(beta));
             b = Math.sqrt(c * c - a * a);
         }
         else if (data["leg"] && data["opposite angle"]) {
             a = data["leg"]; alpha = data["opposite angle"];
-            if (alpha >= 90) return "failed";
+            if (alpha >= 90) return "Invalid input data";
             beta = 90 - alpha;
             c = a / Math.sin(toRad(alpha));
             b = Math.sqrt(c * c - a * a);
         }
         else if (data["hypotenuse"] && data["angle"]) {
             c = data["hypotenuse"]; alpha = data["angle"];
-            if (alpha >= 90) return "failed";
+            if (alpha >= 90) return "Invalid input data";
             beta = 90 - alpha;
             a = c * Math.sin(toRad(alpha));
             b = c * Math.cos(toRad(alpha));
         }
         else {
-            console.log("Несумісна пара типів. Перечитайте інструкцію");
+            console.log("Помилка: перечитайте інструкцію");
             return "failed";
+        }
+
+        if (!(a + b > c && a + c > b && b + c > a)) {
+            console.log("Invalid input data");
+            return "Invalid input data";
         }
 
         console.log(`a = ${a}`);
